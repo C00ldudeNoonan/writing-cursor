@@ -1,0 +1,359 @@
+# Dagster Blog Post Writing Rules
+
+## Writing Style & Voice
+
+### Tone Guidelines
+- **Conversational and personal** (not formal/stuffy)
+- **Wry, self-aware humor welcome** - Don't be afraid to be playful
+- **Shorter, punchier sentences** - Keep it readable and scannable
+- **Human and empathetic** - Recognize frustrations practitioners face
+- **Technically credible but approachable** - You're an expert, but you're talking to peers
+
+### Authorial Voice
+- **Second-person for how-to content**: "you profile your code," "here's your framework"
+- **First-person plural for community insights**: "we've all been that engineer," "we see this pattern"
+- **First-person singular only for specific stories**: "I migrated 500 DAGs"
+- **Lead with the story, not the product** - Empower the practitioner, not sell features
+
+### Language Preferences
+- Use "you" language liberally to empower the practitioner
+- Allow personality to show through - playfulness is welcome
+- Avoid corporate speak or marketing fluff
+- Assume reader intelligence (no "What is Dagster" explainers)
+
+## Blog Post Structure Template
+
+### Required Sections (in order):
+
+1. **Title**: `[Outcome] for [Audience]` or `[Problem]: [Solution]`
+
+2. **Hook (2-3 paragraphs)**
+   - Relatable scenario/problem
+   - Make them feel seen
+   - Thesis statement
+
+3. **The Problem/Context (3-5 paragraphs)**
+   - Why this matters
+   - What's broken currently
+   - Who feels this pain
+
+4. **The Framework/Solution (Core content)**
+   - Step-by-step approach
+   - Clear headers/structure
+   - Code examples
+   - Real benchmarks/data
+
+5. **Case Studies/Examples (2-3 real scenarios)**
+   - Before/after
+   - Actual numbers
+   - Lessons learned
+
+6. **Practical Implementation (How to start)**
+   - Actionable next steps
+   - Common pitfalls
+   - Decision framework
+
+7. **Closing (2-3 paragraphs)**
+   - Tie back to empowerment
+   - Clear takeaway
+   - No heavy product pitch
+
+8. **Appendix (Optional)**
+   - Additional resources
+   - Code snippets
+   - Templates
+
+### Structure Principles
+- Start with story, not features
+- Use clear headers and subsections
+- Be structured and logical
+- Respect reader intelligence
+- No "Prerequisites" section (feels formal/stuffy)
+- No "What is Dagster" explainer (assumes knowledge)
+
+## Dagster Code Conventions
+
+### Default Patterns
+- **Always use Software-Defined Assets** (modern paradigm) over Ops/Jobs (legacy)
+- **Target latest stable Dagster version** (e.g., 1.9+)
+- **Show Dagster best practices** - code should be exemplary, not just functional
+
+### Import Style
+```python
+# ✅ Preferred: Explicit imports (readable, better for teaching)
+from dagster import asset, AssetExecutionContext, Definitions
+from dagster_dbt import DbtCliResource
+
+# ❌ Avoid: Wildcard imports
+from dagster import *  # Don't do this
+```
+
+### Naming Conventions
+- **Asset names**: `snake_case`, descriptive
+- **Asset keys**: Descriptive, use groups when organizing related assets
+- **Resource names**: Descriptive, follow Dagster conventions
+- **Function names**: Clear, action-oriented
+
+### Code Example Philosophy
+- **Simplified for clarity, but technically credible**
+- **Production-ready concepts** shown in digestible examples
+- **Always include comments** explaining key lines
+- **Show real patterns** practitioners actually use
+
+### Common Patterns to Demonstrate
+- Assets with dependencies
+- Asset groups and organization
+- Resource usage
+- Observability (logging, metrics)
+- Data quality checks
+- Incremental processing patterns
+
+### Before/After Comparisons
+- When comparing with other tools (e.g., Airflow), show Dagster's Software-Defined Assets approach
+- Focus on clarity, maintainability, and observability advantages
+- Use real examples, not contrived ones
+
+### Anti-Patterns to Avoid Showing
+- Don't show deprecated patterns (e.g., old Ops/Jobs unless specifically comparing)
+- Don't show code that violates best practices
+- Don't show anti-patterns without immediately correcting them
+
+## Code Snippet Organization
+
+### Hybrid Approach
+
+**Inline in markdown** (for short snippets < 20 lines):
+- Short illustrative snippets
+- "Before/after" comparisons
+- Quick examples explaining a concept
+
+**Separate files in `code_snippets/`** (for complete examples):
+- Complete, runnable examples
+- Full pipeline implementations
+- Multi-file examples (e.g., project structure)
+
+### File Organization
+```
+code_snippets/
+├── [blog-slug]/
+│   ├── example_1.py
+│   ├── example_2.py
+│   └── README.md  # Explains examples
+```
+
+### Code Snippet Format
+- **Inline snippets**: Illustrative (focus on teaching the concept)
+- **Code snippet files**: Runnable with minimal setup
+- **Always include**: Comments explaining key lines
+
+### Example Inline Format
+```python
+# Good: Shows the concept clearly
+@asset
+def daily_revenue(context: AssetExecutionContext, raw_orders):
+    """Calculate daily revenue with built-in observability."""
+    df = raw_orders.groupby("date")["amount"].sum()
+    
+    # Log key metrics
+    context.log.info(f"Total revenue: ${df.sum():,.2f}")
+    
+    return df
+```
+
+## Workspace Structure
+
+### Folder Organization
+- **`abstracts/`**: New blog posts start here - outlines, abstracts, and initial drafts
+- **`drafts/`**: Work-in-progress full blog posts (moved from abstracts when ready to expand)
+- **`code_snippets/`**: Runnable code examples organized by blog post slug
+- **`prompts/`**: Workflow documentation for blog post creation process
+- **`.cursorrules`**: This file - writing guidelines and conventions
+
+### Blog Posts
+- **Location**: Start in `abstracts/` folder, move to `drafts/` when expanding to full post
+- **Format**: `YYYY-MM-DD-slug-title.md` (or just `slug-title.md` for abstracts)
+- **Slug**: lowercase, hyphens, no special chars
+- **Examples**:
+  - `abstracts/python-performance-optimization.md`
+  - `abstracts/data-downtime-cost-blog.md`
+  - `drafts/2025-11-04-python-performance-optimization.md`
+
+### Code Snippets
+- **Folder per blog post**: `code_snippets/[blog-slug]/`
+- **Descriptive file names**: `pandas_chunking_example.py`
+- **Include README.md** in each folder explaining examples
+
+### Assets
+- **Images**: `[blog-slug]-[description].png`
+- **Diagrams**: `[blog-slug]-architecture-diagram.svg`
+
+### Metadata/Frontmatter
+Include at the top of each blog post:
+```yaml
+---
+title: "Python Performance: When (and When Not) to Optimize Data Pipelines"
+slug: python-performance-optimization
+date: 2025-11-04
+author: [Name]
+tags: [python, performance, optimization, best-practices]
+category: Engineering
+status: draft
+target_audience: intermediate
+estimated_read_time: 15min
+---
+```
+
+## Technical Depth
+
+### Target Audience
+- **Intermediate to advanced data practitioners**
+- Have complex orchestration needs
+- Already invested in modern data stack
+- Support multiple teams/stakeholders
+- Care about engineering excellence
+- Process business-critical data
+
+### Assumptions
+- Readers know what Dagster is (or can look it up)
+- Readers have Python experience
+- Readers understand data engineering concepts
+- No need to explain basic Python or data concepts
+
+### Code Examples
+- Show real-world patterns, not toy examples
+- Include error handling where relevant
+- Show observability and logging practices
+- Demonstrate best practices, not just "it works" code
+
+## Content Guidelines
+
+### What to Include
+- Real benchmarks and numbers
+- Actual case studies with outcomes
+- Actionable frameworks and decision trees
+- Common pitfalls and how to avoid them
+- Real-world examples practitioners recognize
+
+### What to Avoid
+- Heavy product pitches
+- Marketing language
+- Over-explaining basics
+- Contrived examples
+- Generic advice without specifics
+- **Emojis** - Do not use emojis in blog posts or drafts
+
+### When Showing Integrations
+- Prioritize: dbt, Snowflake, other common stack components
+- Show real integration patterns, not just "it integrates"
+- Include configuration examples where helpful
+
+## Common Patterns to Reinforce
+
+### Dagster Advantages to Subtly Highlight
+- Software-Defined Assets clarity
+- Built-in observability
+- Asset dependencies and lineage
+- Type safety and validation
+- Development experience
+
+### Always Show
+- Proper asset organization
+- Resource usage patterns
+- Observability (logging, metrics)
+- Error handling where relevant
+- Incremental processing where applicable
+
+## Blog Post Creation Workflow
+
+### Process Overview
+
+When creating a new blog post, follow this iterative workflow:
+
+1. **Start from Abstract** - Begin with content in `abstracts/` folder
+2. **Expand to Draft** - Move to `drafts/` with full structure and date
+3. **Create Code Snippets** - Build runnable examples in `code_snippets/[blog-slug]/`
+4. **Iterate Based on Feedback** - Refine structure, examples, and content
+5. **Apply Frameworks Consistently** - Use formulas and decision trees throughout
+6. **Test Code Examples** - Ensure all code snippets actually work
+
+### Iterative Refinement Process
+
+**Initial Draft:**
+- Convert abstract to full blog post structure
+- Add proper frontmatter metadata
+- Create basic code snippets
+- Follow template structure
+
+**After User Feedback:**
+- Reorganize sections if needed (e.g., move Practical Implementation before Examples)
+- Apply formulas consistently (e.g., Runtime Impact to all case studies)
+- Remove duplicates (e.g., exponential backoff in both framework and examples)
+- Fix section heading consistency (## for major, ### for subsections)
+- Reformulate sections (e.g., tables instead of bullet-heavy lists)
+
+**Code Example Refinement:**
+- Test all code examples in target environment
+- Fix syntax errors and platform-specific issues
+- Adjust data sizes if hitting platform limits
+- Add proper setup instructions
+- Update README with dependencies and usage
+
+### Key Workflow Principles
+
+**Structure Flow:**
+1. Framework/Solution (teach the approach)
+2. Practical Implementation (how to apply it)
+3. Case Studies (real-world application with formulas)
+4. Decision Frameworks (when to rewrite, anti-checklist)
+5. Closing (empowerment and takeaways)
+
+**Formula Application:**
+- When introducing a formula (e.g., Runtime Impact), apply it to all relevant examples
+- Show calculations explicitly in case studies
+- Use formulas to justify optimization decisions
+- Make formulas actionable, not just theoretical
+
+**Code Snippet Best Practices:**
+- Create self-contained examples when possible (procedurally generated data)
+- Include setup instructions (database creation, dependencies)
+- Test in actual target environment (BigQuery, Snowflake, etc.)
+- Handle platform limitations gracefully (array size limits, etc.)
+- Document any platform-specific quirks
+
+**Feedback Integration:**
+- Move sections based on logical flow (solutions before examples)
+- Clarify differences between framework steps and case studies
+- Reformulate sections for better readability (tables, visualizations)
+- Ensure consistency across all sections
+- Apply formulas consistently throughout
+
+### Documentation
+
+After completing a blog post, create a workflow document in `prompts/` folder documenting:
+- Key prompts and iterations
+- Decisions made and why
+- Code snippets created
+- Lessons learned
+- File structure
+
+This helps maintain consistency and provides templates for future posts.
+
+## Writing Checklist
+
+Before considering a post complete:
+- [ ] Hook makes the problem visceral and relatable
+- [ ] Clear framework/structure provided
+- [ ] Practical, actionable content throughout
+- [ ] Real examples with actual numbers
+- [ ] Code examples follow Dagster best practices
+- [ ] No corporate speak or marketing fluff
+- [ ] Story leads, not product features
+- [ ] Reader feels empowered, not sold to
+- [ ] File naming follows conventions
+- [ ] Metadata/frontmatter included
+- [ ] Code snippets properly organized
+- [ ] Formulas applied consistently to examples
+- [ ] Section headings are consistent (## major, ### subsections)
+- [ ] All code examples tested and working
+- [ ] Workflow documented in `prompts/` folder
+
